@@ -1,0 +1,592 @@
+{
+  "name": "Invoice Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1VpovTS4jNIlRz-szIm-nYWOmgkI7BYmF",
+          "mode": "list",
+          "cachedResultName": "Projects",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1VpovTS4jNIlRz-szIm-nYWOmgkI7BYmF"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "3efaffdc-90ff-41ca-a4be-8c9ad6652198",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "InfXh6Ovwgf3snuI",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "20f4f97c-e0e4-4a10-95b9-76e58c0d01ae",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Invoice Number",
+              "description": "The number of invoice",
+              "required": true
+            },
+            {
+              "name": "Client Name",
+              "description": "Name of the person who bought",
+              "required": true
+            },
+            {
+              "name": "Client Address",
+              "description": "Location of buyer",
+              "required": true
+            },
+            {
+              "name": "Client Phone",
+              "description": "Phone number to contact",
+              "required": true
+            },
+            {
+              "name": "Date",
+              "type": "date",
+              "description": "Issue Date",
+              "required": true
+            },
+            {
+              "name": "Due Date",
+              "type": "date",
+              "description": "Last date to pay the dues",
+              "required": true
+            },
+            {
+              "name": "Total Due",
+              "description": "Total amount buyer has to pay",
+              "required": true
+            },
+            {
+              "name": "Clien Email",
+              "description": "Email Id of the buyer",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm.\nOnly extract relevant information from the text.\nIf you do not know the value of an attribute asked to extract, you may omit the attribute's value."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        0
+      ],
+      "id": "efb0cb53-8e50-48a1-999a-5d310702e5cf",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        224
+      ],
+      "id": "f3638562-ca1b-4b7e-ada2-7c62362ef8d1",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "x62zRv5Dzo4ey4yi",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1G4rX4qXP8XAZ5GxgahK4m3nMytpsrs-r5K7M-fAIHVM",
+          "mode": "list",
+          "cachedResultName": "Invoice DataBase",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G4rX4qXP8XAZ5GxgahK4m3nMytpsrs-r5K7M-fAIHVM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G4rX4qXP8XAZ5GxgahK4m3nMytpsrs-r5K7M-fAIHVM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Invoice Number": "={{ $json.output['Invoice Number'] }}",
+            "Client Address": "={{ $json.output['Client Address'] }}",
+            "Date": "={{ $json.output.Date }}",
+            "Client Phone": "={{ $json.output['Client Phone'] }}",
+            "Due Date": "={{ $json.output['Due Date'] }}",
+            "Total Due": "={{ $json.output['Total Due'] }}",
+            "Clien Email": "={{ $json.output['Clien Email'] }}",
+            "Client Name": "={{ $json.output['Client Name'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Invoice Number",
+              "displayName": "Invoice Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Name",
+              "displayName": "Client Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Address",
+              "displayName": "Client Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Phone",
+              "displayName": "Client Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Due Date",
+              "displayName": "Due Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total Due",
+              "displayName": "Total Due",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Clien Email",
+              "displayName": "Clien Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        544,
+        0
+      ],
+      "id": "10907ba3-494d-4e02-981f-1f1a56eec77b",
+      "name": "Updated DB",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MrsE75qcsDwNpgv5",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -256,
+        0
+      ],
+      "id": "fb9c78ba-909e-4e2a-8f51-a43bb6db9e3d",
+      "name": "Download Binary",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "InfXh6Ovwgf3snuI",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Invoice Number: {{ $json['Invoice Number'] }}\nClient Address: {{ $json['Client Address'] }}\nDate: {{ $json.Date }}\nDue Date:{{ $json['Due Date'] }}\nCLient Phone:{{ $json['Client Phone'] }}\nTotal Due:{{ $json['Total Due'] }}\nCLient Email:{{ $json['Clien Email'] }}\nClient Name:{{ $json['Client Name'] }}"
+            },
+            {
+              "role": "system",
+              "content": "System Prompt: Email Expert for Invoice Communication\n\nYou are an expert in writing clear, professional internal emails. Your task is to draft concise and accurate emails to the internal billing team.\n\nYou will receive invoice-related information (such as invoice number, amount, date, sender/recipient, and status). Based on this information, you must generate a professional email notifying the internal billing team that an invoice has either been received or sent.\n\nGuidelines:\n\nUse a formal and professional tone.\nKeep the email concise and to the point.\nClearly state whether the invoice was received or sent.\nInclude all relevant invoice details provided in the input.\nDo not add unnecessary assumptions or extra information.\nUse a clear subject line.\nFormat the email in a standard business structure (subject, greeting, body, closing).\n\nOutput only the final email. Do not include explanations."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        752,
+        0
+      ],
+      "id": "624381f4-4885-4ed8-bda3-13a190841f34",
+      "name": "Message a model",
+      "alwaysOutputData": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "x62zRv5Dzo4ey4yi",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "Hello@umer.com",
+        "subject": "Invoice ",
+        "emailType": "text",
+        "message": "={{ $json.output[0].content }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "b11f3ea0-21b6-42ed-a20f-9c01e42e799e",
+      "name": "Send a message",
+      "webhookId": "054a6bc3-4fb4-4385-abfe-a941e91db43a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Cxcr6II1geLZqKaE",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Google Drive Trigger": [
+      {
+        "json": {
+          "kind": "drive#file",
+          "fileExtension": "pdf",
+          "copyRequiresWriterPermission": false,
+          "md5Checksum": "37c4975a0970e54121a0f45844ceb9bc",
+          "writersCanShare": true,
+          "viewedByMe": true,
+          "mimeType": "application/pdf",
+          "parents": [
+            "1VpovTS4jNIlRz-szIm-nYWOmgkI7BYmF"
+          ],
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBPiFmeeOX1Cvw5hO4hxaeGXLUqwAXnT-z53FcxBEoq_9Dkzf0ambcZp9NyGXdKepkcb6VRY6BSoH-ckz3shB-debwVkgKVukPPu_9UjZxSWFkQdyA=s220",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/pdf",
+          "shared": false,
+          "lastModifyingUser": {
+            "displayName": "Water TanksMart",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "08428089125430924920",
+            "emailAddress": "watertanksmart@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocJNtVufxOVZJOewtiHWn_ojO_b1RHSE2YRxqWaNjR-BjbV5CQ=s64"
+          },
+          "owners": [
+            {
+              "displayName": "Water TanksMart",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "08428089125430924920",
+              "emailAddress": "watertanksmart@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocJNtVufxOVZJOewtiHWn_ojO_b1RHSE2YRxqWaNjR-BjbV5CQ=s64"
+            }
+          ],
+          "headRevisionId": "0B4giZcVThWs0V25MTmtWd3EwZTlSaUlHUnc2WWxyUVFyM3F3PQ",
+          "webViewLink": "https://drive.google.com/file/d/1Jq1PvN9ldDnR_uscwaVHBH1igqM1Choy/view?usp=drivesdk",
+          "webContentLink": "https://drive.google.com/uc?id=1Jq1PvN9ldDnR_uscwaVHBH1igqM1Choy&export=download",
+          "size": "195221",
+          "viewersCanCopyContent": true,
+          "permissions": [
+            {
+              "id": "08428089125430924920",
+              "displayName": "Water TanksMart",
+              "type": "user",
+              "kind": "drive#permission",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocJNtVufxOVZJOewtiHWn_ojO_b1RHSE2YRxqWaNjR-BjbV5CQ=s64",
+              "emailAddress": "watertanksmart@gmail.com",
+              "role": "owner",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "hasThumbnail": true,
+          "spaces": [
+            "drive"
+          ],
+          "id": "1Jq1PvN9ldDnR_uscwaVHBH1igqM1Choy",
+          "name": "Final_Invoice_Modern.pdf",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "createdTime": "2026-05-04T20:11:51.443Z",
+          "modifiedTime": "2026-05-04T20:11:37.000Z",
+          "modifiedByMeTime": "2026-05-04T20:11:37.000Z",
+          "viewedByMeTime": "2026-05-04T20:11:51.443Z",
+          "quotaBytesUsed": "195221",
+          "version": "3",
+          "originalFilename": "Final_Invoice_Modern.pdf",
+          "ownedByMe": true,
+          "fullFileExtension": "pdf",
+          "isAppAuthorized": false,
+          "capabilities": {
+            "canChangeViewersCanCopyContent": true,
+            "canEdit": true,
+            "canCopy": true,
+            "canComment": true,
+            "canAddChildren": false,
+            "canDelete": true,
+            "canDownload": true,
+            "canListChildren": false,
+            "canRemoveChildren": false,
+            "canRename": true,
+            "canTrash": true,
+            "canReadRevisions": true,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canMoveItemIntoTeamDrive": true,
+            "canUntrash": true,
+            "canModifyContent": true,
+            "canMoveItemOutOfDrive": true,
+            "canAddMyDriveParent": false,
+            "canRemoveMyDriveParent": true,
+            "canMoveItemWithinDrive": true,
+            "canShare": true,
+            "canMoveChildrenWithinDrive": false,
+            "canModifyContentRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canAcceptOwnership": false,
+            "canReadLabels": false,
+            "canModifyLabels": false,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canRemoveContentRestriction": false,
+            "canDisableInheritedPermissions": false,
+            "canEnableInheritedPermissions": true,
+            "canChangeItemDownloadRestriction": true,
+            "canStartApproval": false
+          },
+          "thumbnailVersion": "1",
+          "modifiedByMe": true,
+          "permissionIds": [
+            "08428089125430924920"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "sha1Checksum": "845ada6af749079d74ace0635a0478395786b408",
+          "sha256Checksum": "78c83b25cf07019ec83d5cdb70541161a15b227d27216896d8a01d6c5ec4753e",
+          "inheritedPermissionsDisabled": false,
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "clientEncryptionDetails": {
+            "decryptionMetadata": {
+              "wrappedKey": "",
+              "kaclsId": "0",
+              "aes256GcmChunkSize": "unset",
+              "keyFormat": "unsetKeyFormat",
+              "encryptionResourceKeyHash": ""
+            }
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Updated DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Binary": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Updated DB": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b1f498d7-5d47-4f57-bf8b-9bef25ce0964",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7d01cd6c7c25c412e76c21bc9334b2b94f26be66b442ad32f9514bcc39f25c99"
+  },
+  "id": "hPDymTF4SQ8rxSpM",
+  "tags": []
+}
